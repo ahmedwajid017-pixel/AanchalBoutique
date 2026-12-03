@@ -16,6 +16,7 @@ class Ticket extends Model
         'category_id',
         'subject',
         'description',
+        'assigned_to',
         'status',
         'priority',
         'ticket_number',
@@ -35,4 +36,12 @@ class Ticket extends Model
     {
         return $this->hasMany(TicketNote::class);
     }
+    public function assignedAgent(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+{
+    return $this->belongsTo(User::class, 'assigned_to');
+}
+public function statusHistories(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(TicketStatusHistory::class);
+}
 }

@@ -32,6 +32,16 @@ erDiagram
     CATEGORIES ||--o{ TICKETS : categorizes
     TICKETS ||--o{ TICKET_NOTES : has
     USERS ||--o{ TICKET_NOTES : writes
+    USERS ||--o{ TICKETS : assigned_to
+    TICKETS ||--o{ TICKET_STATUS_HISTORIES : tracks
+    USERS ||--o{ TICKET_STATUS_HISTORIES : records
+    TICKET_STATUS_HISTORIES {
+    bigint id PK
+    bigint ticket_id FK
+    bigint user_id FK
+    string old_status
+    string new_status
+}
 
     USERS {
         bigint id PK
@@ -133,3 +143,56 @@ The database has been seeded with:
 ## Relationship Testing
 
 Eloquent relationships were tested using Laravel Tinker. Tests confirmed that tickets can retrieve their associated users, categories, and notes, and that users and categories can retrieve their related ticket counts.
+## Task 2: Agent Dashboard and Ticket Management
+
+### Overview
+Developed an agent dashboard to help support agents manage their assigned customer support tickets.
+
+### Features
+- Agent login and authentication.
+- View assigned tickets only.
+- View ticket details and customer information.
+- Update ticket status with validation.
+- Record status changes with user and timestamp.
+- Add internal notes.
+- Restrict dashboard access to users with the agent role.
+
+### Database Updates
+- Added `assigned_to` column to the tickets table.
+- Created `ticket_status_histories` table.
+- Added Eloquent relationships for assigned agents and status history.
+
+### Main Routes
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/login` | Agent login |
+| GET | `/agent/tickets` | Assigned tickets |
+| GET | `/agent/tickets/{ticket}` | Ticket details |
+| PUT | `/agent/tickets/{ticket}` | Update status |
+| POST | `/agent/tickets/{ticket}/notes` | Add internal note |
+| POST | `/logout` | Logout |
+
+### Demo Credentials
+
+- Agent 1: `wuckert.jaydon@example.net`
+- Agent 2: `wcruickshank@example.net`
+- Password: `password`
+
+These credentials are for local development and testing only.
+
+### Testing
+
+Run automated tests:
+
+```bash
+docker compose exec laravel.test php artisan test
+```
+
+Check database migrations:
+
+```bash
+docker compose exec laravel.test php artisan migrate:status
+```
+
+**Result:** All 2 automated tests passed, and all migrations were successfully applied.

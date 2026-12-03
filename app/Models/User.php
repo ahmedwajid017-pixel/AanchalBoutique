@@ -38,4 +38,12 @@ public function ticketNotes(): \Illuminate\Database\Eloquent\Relations\HasMany
 {
     return $this->hasMany(TicketNote::class);
 }
+public function assignedTickets(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(Ticket::class, 'assigned_to');
+}
+public function statusHistories(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(TicketStatusHistory::class);
+}
 }
