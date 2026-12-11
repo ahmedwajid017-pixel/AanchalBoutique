@@ -4,16 +4,27 @@
 
 Aanchal Boutique is a support ticket management system designed to help a boutique manage customer queries, complaints, and support requests in one place.
 
-This project is built using Laravel and MySQL. It uses sample data to demonstrate ticket management and database relationships.
+The project is built using Laravel, PHP, and MySQL. It uses generated sample data to demonstrate ticket management, database relationships, agent functionality, and public ticket tracking.
+
+## Technologies Used
+
+- PHP
+- Laravel
+- MySQL
+- Docker
+- Laravel Eloquent ORM
+- Blade Templates
+- Tailwind CSS
 
 ## Database Structure
 
-The project contains four main database entities:
+The project includes the following main database entities:
 
-- **Users:** Stores owners, staff members, and customers.
+- **Users:** Stores owners, agents, and customers.
 - **Categories:** Stores ticket categories such as Order Issues, Payment Issues, and Delivery Issues.
 - **Tickets:** Stores customer support requests, including subject, description, status, priority, and ticket number.
 - **Ticket Notes:** Stores notes and updates related to support tickets.
+- **Ticket Status Histories:** Records ticket status changes, including the previous status, new status, user, and timestamp.
 
 ## Database Relationships
 
@@ -23,6 +34,8 @@ The project contains four main database entities:
 - One Ticket belongs to one Category.
 - One Ticket can have many Ticket Notes.
 - One User can write many Ticket Notes.
+- One Agent can be assigned many Tickets.
+- One Ticket can have many Status History records.
 
 ### Entity Relationship Diagram
 
@@ -30,18 +43,11 @@ The project contains four main database entities:
 erDiagram
     USERS ||--o{ TICKETS : creates
     CATEGORIES ||--o{ TICKETS : categorizes
+    USERS ||--o{ TICKETS : assigned_to
     TICKETS ||--o{ TICKET_NOTES : has
     USERS ||--o{ TICKET_NOTES : writes
-    USERS ||--o{ TICKETS : assigned_to
     TICKETS ||--o{ TICKET_STATUS_HISTORIES : tracks
     USERS ||--o{ TICKET_STATUS_HISTORIES : records
-    TICKET_STATUS_HISTORIES {
-    bigint id PK
-    bigint ticket_id FK
-    bigint user_id FK
-    string old_status
-    string new_status
-}
 
     USERS {
         bigint id PK
@@ -60,10 +66,13 @@ erDiagram
         bigint id PK
         bigint user_id FK
         bigint category_id FK
+        bigint assigned_to FK
         string ticket_number
         string subject
         string status
         string priority
+        string public_token
+        timestamp sla_deadline
     }
 
     TICKET_NOTES {
@@ -73,15 +82,15 @@ erDiagram
         text note
         boolean is_internal
     }
+
+    TICKET_STATUS_HISTORIES {
+        bigint id PK
+        bigint ticket_id FK
+        bigint user_id FK
+        string old_status
+        string new_status
+    }
 ```
-
-## Technologies Used
-
-- PHP
-- Laravel
-- MySQL
-- Docker
-- Laravel Eloquent ORM
 
 ## Installation and Setup
 
@@ -127,28 +136,31 @@ For a fresh development database, migrations and seeding can also be run togethe
 docker compose exec laravel.test php artisan migrate:fresh --seed
 ```
 
-**Note:** `migrate:fresh` deletes existing database tables and their data.
+**Note:** `migrate:fresh` deletes existing database tables and their data. Use it only when a fresh development database is intended.
 
 ## Sample Data
 
-The database has been seeded with:
+The database contains generated sample records:
 
 | Entity | Records |
 |---|---:|
 | Users | 10 |
 | Categories | 5 |
 | Tickets | 50 |
-| Ticket Notes | 118 |
+| Ticket Notes | 119 |
 
 ## Relationship Testing
 
-Eloquent relationships were tested using Laravel Tinker. Tests confirmed that tickets can retrieve their associated users, categories, and notes, and that users and categories can retrieve their related ticket counts.
-## Task 2: Agent Dashboard and Ticket Management
+Eloquent relationships were tested using Laravel Tinker. Tests confirmed that tickets can retrieve their associated users, categories, and notes, while users and categories can retrieve their related ticket records.
 
-### Overview
+# Task 2: Agent Dashboard and Ticket Management
+
+## Overview
+
 Developed an agent dashboard to help support agents manage their assigned customer support tickets.
 
 ### Features
+
 - Agent login and authentication.
 - View assigned tickets only.
 - View ticket details and customer information.
@@ -158,6 +170,7 @@ Developed an agent dashboard to help support agents manage their assigned custom
 - Restrict dashboard access to users with the agent role.
 
 ### Database Updates
+
 - Added `assigned_to` column to the tickets table.
 - Created `ticket_status_histories` table.
 - Added Eloquent relationships for assigned agents and status history.
@@ -167,32 +180,14 @@ Developed an agent dashboard to help support agents manage their assigned custom
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/login` | Agent login |
-| GET | `/agent/tickets` | Assigned tickets |
-| GET | `/agent/tickets/{ticket}` | Ticket details |
-| PUT | `/agent/tickets/{ticket}` | Update status |
-| POST | `/agent/tickets/{ticket}/notes` | Add internal note |
+| POST | `/login` | Process agent login |
+| GET | `/agent/tickets` | View assigned tickets |
+| GET | `/agent/tickets/{ticket}` | View ticket details |
+| PUT | `/agent/tickets/{ticket}` | Update ticket status |
+| POST | `/agent/tickets/{ticket}/notes` | Add internal notes |
 | POST | `/logout` | Logout |
 
 ### Demo Credentials
 
 - Agent 1: `wuckert.jaydon@example.net`
-- Agent 2: `wcruickshank@example.net`
-- Password: `password`
-
-These credentials are for local development and testing only.
-
-### Testing
-
-Run automated tests:
-
-```bash
-docker compose exec laravel.test php artisan test
-```
-
-Check database migrations:
-
-```bash
-docker compose exec laravel.test php artisan migrate:status
-```
-
-**Result:** All 2 automated tests passed, and all migrations were successfully applied.
+- Agent 2: `wcr
