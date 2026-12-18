@@ -48,6 +48,40 @@ services:
                 - '-p${DB_PASSWORD}'
             retries: 3
             timeout: 5s
+    redis:
+        image: 'redis:alpine'
+        networks:
+            - sail
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            retries: 3
+            timeout: 5s
+
+    scheduler:
+        image: 'sail-8.5/app'
+        restart: unless-stopped
+        working_dir: /var/www/html
+        entrypoint: []
+        command: ["php", "artisan", "schedule:work"]
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - sail
+        depends_on:
+            - laravel.test
+    queue:
+        image: 'sail-8.5/app'
+        restart: unless-stopped
+        working_dir: /var/www/html
+        entrypoint: []
+        command: ["php", "artisan", "queue:work", "redis", "--sleep=3", "--tries=3", "--timeout=90"]
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - sail
+        depends_on:
+            - laravel.test
+            - redis
 networks:
     sail:
         driver: bridge
